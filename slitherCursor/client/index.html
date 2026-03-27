@@ -3,17 +3,419 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Slither MVP</title>
+    <title>SlitherMoney - Skill-Based Gaming</title>
     <style>
       html, body, #app { height: 100%; margin: 0; background: #0b0f1a; }
-      #hud { position: fixed; top: 10px; left: 10px; color: #fff; font-family: system-ui, sans-serif; }
+      #hud { position: fixed; top: 10px; left: 10px; color: #fff; font-family: system-ui, sans-serif; z-index: 1000; }
+      
+      /* Landing page styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+        color: #000000;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      #landing {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 999;
+        background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+      }
+
+      #game-container {
+        display: none;
+      }
+
+      /* Animated background particles */
+      .background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: radial-gradient(circle at 20% 80%, rgba(135, 206, 235, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(173, 216, 230, 0.1) 0%, transparent 50%);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Header */
+      .header {
+        padding: 20px 0;
+        position: relative;
+        z-index: 100;
+      }
+
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+      }
+
+      .logo .highlight {
+        color: #87ceeb;
+      }
+
+      .wallet-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .wallet-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-size: 14px;
+      }
+
+      .balance {
+        font-size: 24px;
+        font-weight: 700;
+        color: #87ceeb;
+      }
+
+      .sol-text {
+        color: #ffffff;
+        font-size: 12px;
+      }
+
+      .wallet-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+        color: #000000;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(135, 206, 235, 0.3);
+      }
+
+      .btn-secondary {
+        background: rgba(135, 206, 235, 0.1);
+        color: #ffffff;
+        border: 1px solid rgba(135, 206, 235, 0.2);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(135, 206, 235, 0.15);
+        border-color: rgba(135, 206, 235, 0.3);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: #ffffff;
+        border: 2px solid rgba(135, 206, 235, 0.2);
+      }
+
+      .btn-outline:hover {
+        border-color: #87ceeb;
+        color: #87ceeb;
+      }
+
+      /* Main Content */
+      .main {
+        padding: 80px 0;
+        text-align: center;
+        position: relative;
+      }
+
+      .hero-section {
+        margin-bottom: 60px;
+      }
+
+      .hero-title {
+        font-size: 72px;
+        font-weight: 900;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #ffffff 0%, #87ceeb 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+        letter-spacing: -2px;
+        line-height: 0.9;
+      }
+
+      .hero-subtitle {
+        font-size: 20px;
+        font-weight: 600;
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 40px;
+      }
+
+      /* Game Interface */
+      .game-interface {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        padding: 40px;
+        border: 1px solid rgba(135, 206, 235, 0.3);
+        backdrop-filter: blur(10px);
+        margin-bottom: 40px;
+      }
+
+      .player-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .player-avatar {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .avatar-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #000000;
+        font-size: 18px;
+      }
+
+      .player-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #000000;
+      }
+
+      /* Join Game Button */
+      .join-game-btn {
+        padding: 20px 60px;
+        font-size: 20px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+        color: #000000;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 30px 0;
+      }
+
+      .join-game-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(135, 206, 235, 0.4);
+      }
+
+      /* Game Stats */
+      .game-stats {
+        display: flex;
+        justify-content: center;
+        gap: 60px;
+        margin: 40px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 36px;
+        font-weight: 700;
+        color: #87ceeb;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #000000;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero-title {
+          font-size: 48px;
+        }
+        
+        .game-stats {
+          gap: 30px;
+        }
+        
+        .wallet-section {
+          display: none;
+        }
+        
+        .nav {
+          justify-content: center;
+        }
+      }
+
+      /* Glow effects */
+      .glow {
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow: 0 0 20px rgba(135, 206, 235, 0.5);
+        }
+        to {
+          text-shadow: 0 0 30px rgba(135, 206, 235, 0.8);
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="app"></div>
-    <div id="hud"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <!-- Landing Page -->
+    <div id="landing">
+      <div class="background"></div>
+      
+      <div class="container">
+        <header class="header">
+          <nav class="nav">
+            <div class="logo">
+              SLITHER<span class="highlight">MONEY</span>
+            </div>
+            <div class="wallet-section">
+              <div class="wallet-info">
+                <div class="balance">$0.00</div>
+                <div class="sol-text">0.0000 SOL</div>
+              </div>
+              <div class="wallet-actions">
+                <button class="btn btn-primary">Add Funds</button>
+                <button class="btn btn-secondary">Cash Out</button>
+              </div>
+            </div>
+          </nav>
+        </header>
+
+        <main class="main">
+          <div class="hero-section">
+            <h1 class="hero-title glow">SLITHERMONEY</h1>
+            <p class="hero-subtitle">Skill-Based Gaming</p>
+          </div>
+
+          <div class="game-interface">
+            <div class="player-info">
+              <div class="player-avatar">
+                <div class="avatar-circle">0</div>
+                <div class="player-name">Anonymous</div>
+              </div>
+              <button class="btn btn-outline">Customize</button>
+            </div>
+
+            <button class="join-game-btn" onclick="startGame()">
+              ▶ JOIN GAME
+            </button>
+
+            <div class="game-stats">
+              <div class="stat">
+                <div class="stat-number">30</div>
+                <div class="stat-label">Players In Game</div>
+              </div>
+              <div class="stat">
+                <div class="stat-number">$450,340</div>
+                <div class="stat-label">Global Player Winnings</div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container">
+      <div id="app"></div>
+      <div id="hud"></div>
+    </div>
+
+    <script>
+      function startGame() {
+        // Hide landing page and show game
+        document.getElementById('landing').style.display = 'none';
+        document.getElementById('game-container').style.display = 'block';
+        
+        // Load the game script
+        loadGame();
+      }
+
+      // Add floating animation to background
+      document.addEventListener('mousemove', (e) => {
+        const x = e.clientX / window.innerWidth;
+        const y = e.clientY / window.innerHeight;
+        
+        const bg = document.querySelector('.background');
+        if (bg) {
+          bg.style.background = 
+            `radial-gradient(circle at ${20 + x * 60}% ${80 + y * 20}%, rgba(135, 206, 235, 0.15) 0%, transparent 50%),
+             radial-gradient(circle at ${80 + x * 20}% ${20 + y * 60}%, rgba(135, 206, 235, 0.15) 0%, transparent 50%)`;
+        }
+      });
+
+      // Game loading function
+      async function loadGame() {
+        try {
+          // Import and initialize the game
+          const gameModule = await import('/src/main.ts');
+          if (window.startSlitherGame) {
+            await window.startSlitherGame();
+          }
+        } catch (error) {
+          console.error('Failed to load game:', error);
+          // Fallback to direct script loading
+          const script = document.createElement('script');
+          script.type = 'module';
+          script.src = '/src/main.ts';
+          document.head.appendChild(script);
+        }
+      }
+    </script>
+    <script type="module" id="game-script" style="display: none;" src="/src/main.ts"></script>
   </body>
-  </html>
-
-
+</html>
